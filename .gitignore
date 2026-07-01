@@ -1,0 +1,5 @@
+dds/__pycache__/*
+.idea/*
+dds/migrations/__pycache__/*
+dds_project/__pycache__/*
+.env

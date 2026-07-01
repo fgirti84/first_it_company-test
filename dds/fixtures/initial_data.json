@@ -1,0 +1,88 @@
+[
+  {
+    "model": "dds.status",
+    "pk": 1,
+    "fields": {
+      "name": "Бизнес"
+    }
+  },
+  {
+    "model": "dds.status",
+    "pk": 2,
+    "fields": {
+      "name": "Личное"
+    }
+  },
+  {
+    "model": "dds.status",
+    "pk": 3,
+    "fields": {
+      "name": "Налог"
+    }
+  },
+
+
+  {
+    "model": "dds.type",
+    "pk": 1,
+    "fields": {
+      "name": "Пополнение"
+    }
+  },
+  {
+    "model": "dds.type",
+    "pk": 2,
+    "fields": {
+      "name": "Списание"
+    }
+  },
+
+  {
+    "model": "dds.category",
+    "pk": 1,
+    "fields": {
+      "name": "Инфраструктура"
+    }
+  },
+  {
+    "model": "dds.category",
+    "pk": 2,
+    "fields": {
+      "name": "Маркетинг"
+    }
+  },
+
+
+  {
+    "model": "dds.subcategory",
+    "pk": 1,
+    "fields": {
+      "name": "VPS",
+      "category": 1
+    }
+  },
+  {
+    "model": "dds.subcategory",
+    "pk": 2,
+    "fields": {
+      "name": "Proxy",
+      "category": 1
+    }
+  },
+  {
+    "model": "dds.subcategory",
+    "pk": 3,
+    "fields": {
+      "name": "Farpost",
+      "category": 2
+    }
+  },
+  {
+    "model": "dds.subcategory",
+    "pk": 4,
+    "fields": {
+      "name": "Avito",
+      "category": 2
+    }
+  }
+]

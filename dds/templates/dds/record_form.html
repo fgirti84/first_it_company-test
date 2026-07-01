@@ -1,0 +1,192 @@
+{% extends 'dds/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+
+
+<div class="card p-4" style="max-width:600px; margin:0 auto;">
+    <h5 class="mb-4">{{ title }}</h5>
+    <form method="post" id="recordForm">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">
+                Дата
+            </label>
+            {{ form.date }}
+            {% if form.date.errors %}
+                <div class="text-danger small">
+                    {{ form.date.errors }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">
+                Статус
+            </label>
+            {{ form.status }}
+            {% if form.status.errors %}
+                <div class="text-danger small">
+                    {{ form.status.errors }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">
+                Тип
+            </label>
+            <select name="type" class="form-control" id="id_type" required>
+                <option value="">Выберите тип</option>
+                {% for t in types %}
+                    <option value="{{ t.id }}" {% if form.instance.type_id == t.id %}selected{% endif %}>
+                        {{ t.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            {% if form.type.errors %}
+                <div class="text-danger small">
+                    {{ form.type.errors }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">
+                Категория
+            </label>
+            <select name="category" class="form-control" id="id_category" required>
+                <option value="">
+                    Выберите категорию
+                </option>
+                {% for c in categories %}
+                    <option value="{{ c.id }}" data-type="{{ c.type_id }}" {% if form.instance.category_id == c.id %}selected{% endif %}>
+                        {{ c.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            {% if form.category.errors %}
+                <div class="text-danger small">
+                    {{ form.category.errors }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">
+                Подкатегория
+            </label>
+            <select name="subcategory" class="form-control" id="id_subcategory" required>
+                <option value="">
+                    Сначала выберите категорию
+                </option>
+                {% for s in subcategories %}
+                    <option value="{{ s.id }}" data-category="{{ s.category_id }}" {% if form.instance.subcategory_id == s.id %}selected{% endif %}>
+                        {{ s.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            {% if form.subcategory.errors %}
+                <div class="text-danger small">
+                    {{ form.subcategory.errors }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">
+                Сумма (₽)
+            </label>
+            {{ form.amount }}
+            {% if form.amount.errors %}
+                <div class="text-danger small">
+                    {{ form.amount.errors }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">
+                Комментарий <span class="text-muted">(необязательно)</span>
+            </label>
+            {{ form.comment }}
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+                Сохранить
+            </button>
+            <a href="{% url 'record_list' %}" class="btn btn-outline-secondary">
+                Отмена
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const typeSelect = document.getElementById('id_type');
+    const catSelect = document.getElementById('id_category');
+    const subcatSelect = document.getElementById('id_subcategory');
+
+    function filterCategories() {
+        const typeId = typeSelect.value;
+        const options = catSelect.querySelectorAll('option');
+        let firstAvailable = null;
+
+        options.forEach(opt => {
+            if (opt.value === '')
+                return;
+
+            if (opt.dataset.type === typeId) {
+                opt.style.display = '';
+                if (!firstAvailable) firstAvailable = opt;
+            } else {
+                opt.style.display = 'none';
+            }
+        });
+
+        if (catSelect.selectedOptions[0] && catSelect.selectedOptions[0].style.display === 'none') {
+            catSelect.value = '';
+            filterSubcategories();
+        }
+        filterSubcategories();
+    }
+    function filterSubcategories() {
+        const catId = catSelect.value;
+        const options = subcatSelect.querySelectorAll('option');
+
+        options.forEach(opt => {
+            if (opt.value === '')
+                return;
+            if (opt.dataset.category === catId) {
+                opt.style.display = '';
+            } else {
+                opt.style.display = 'none';
+            }
+        });
+
+        if (subcatSelect.selectedOptions[0] && subcatSelect.selectedOptions[0].style.display === 'none') {
+            subcatSelect.value = '';
+        }
+    }
+    catSelect.addEventListener('change', function() {
+        fetch('/ajax/subcategories/?category_id=' + catSelect.value)
+            .then(r => r.json())
+            .then(data => {
+                subcatSelect.innerHTML = '<option value="">Выберите подкатегорию</option>';
+
+                data.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id;
+                    opt.textContent = s.name;
+                    opt.dataset.category = catSelect.value;
+                    subcatSelect.appendChild(opt);
+                });
+
+                const selectedSubcat = '{{ form.instance.subcategory_id|default:"" }}';
+                
+                if (selectedSubcat) subcatSelect.value = selectedSubcat;
+            });
+    });
+
+    if (typeSelect.value) {
+        typeSelect.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+{% endblock %}

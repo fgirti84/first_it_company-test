@@ -1,0 +1,248 @@
+{% extends 'dds/base.html' %}
+{% block title %}Справочники{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="mb-3">
+                Статусы
+            </h5>
+            <ul class="list-group mb-2" id="statusList">
+                {% for s in statuses %}
+                <li class="list-group-item d-flex justify-content-between align-items-center" data-id="{{ s.id }}">
+                    <span class="item-name">
+                        {{ s.name }}
+                    </span>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary edit-btn">✎</button>
+                        <button class="btn btn-outline-danger delete-btn">✕</button>
+                    </div>
+                </li>
+                {% endfor %}
+
+            </ul>
+            <div class="input-group input-group-sm">
+                <input type="text" class="form-control" placeholder="Новый статус" id="newStatusName">
+                <button class="btn btn-success" id="addStatusBtn">+</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="mb-3">
+                Типы
+            </h5>
+            <ul class="list-group mb-2" id="typeList">
+                {% for t in types %}
+                <li class="list-group-item d-flex justify-content-between align-items-center" data-id="{{ t.id }}">
+                    <span class="item-name">
+                        {{ t.name }}
+                    </span>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary edit-btn">✎</button>
+                        <button class="btn btn-outline-danger delete-btn">✕</button>
+                    </div>
+                </li>
+
+                {% endfor %}
+            </ul>
+            <div class="input-group input-group-sm">
+                <input type="text" class="form-control" placeholder="Новый тип" id="newTypeName">
+                <button class="btn btn-success" id="addTypeBtn">+</button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="mb-3">
+                Категории
+            </h5>
+            <ul class="list-group mb-2" id="categoryList">
+                {% for c in categories %}
+                <li class="list-group-item d-flex justify-content-between align-items-center" data-id="{{ c.id }}">
+                    <span class="item-name">{{ c.name }}</span>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary edit-btn">✎</button>
+                        <button class="btn btn-outline-danger delete-btn">✕</button>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div class="row g-1">
+                <div class="col-5">
+                    <select class="form-select form-select-sm" id="newCategoryType">
+                        <option value="">
+                            Тип
+                        </option>
+                        {% for t in types %}
+                            <option value="{{ t.id }}">
+                                {{ t.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-5">
+                    <input type="text" class="form-control form-control-sm" placeholder="Категория" id="newCategoryName">
+                </div>
+                <div class="col-2">
+                    <button class="btn btn-success btn-sm w-100" id="addCategoryBtn">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5 class="mb-3">
+                Подкатегории
+            </h5>
+            <ul class="list-group mb-2" id="subcategoryList">
+                {% for s in subcategories %}
+                <li class="list-group-item d-flex justify-content-between align-items-center" data-id="{{ s.id }}" data-category="{{ s.category_id }}">
+                    <span class="item-name">
+                        {{ s.name }}
+                        <small class="text-muted">
+                            ({{ s.category.name }})
+                        </small>
+                    </span>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary edit-btn">✎</button>
+                        <button class="btn btn-outline-danger delete-btn">✕</button>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="row g-1">
+                <div class="col-5">
+                    <select class="form-select form-select-sm" id="newSubcategoryCategory">
+                        <option value="">
+                            Категория
+                        </option>
+                        {% for c in categories %}
+                            <option value="{{ c.id }}">
+                                {{ c.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-5">
+                    <input type="text" class="form-control form-control-sm" placeholder="Подкатегория" id="newSubcategoryName">
+                </div>
+                <div class="col-2">
+                    <button class="btn btn-success btn-sm w-100" id="addSubcategoryBtn">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script>
+const csrf = '{{ csrf_token }}';
+
+function setupAdd(btnId, inputId, modelName, extraDataFn) {
+    document.getElementById(btnId).addEventListener('click', function() {
+        const name = document.getElementById(inputId).value.trim();
+
+        if (!name) return alert('Введите название');
+
+        const data = { name };
+
+        if (extraDataFn) Object.assign(data, extraDataFn());
+
+        fetch(`/directories/create/${modelName}/`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+            body: JSON.stringify(data)
+        })
+        .then(r => r.json()).then(resp => {
+            if (resp.error) return alert(resp.error);
+            location.reload();
+        })
+        .catch((e) => alert(e.message));
+    });
+}
+
+setupAdd('addStatusBtn', 'newStatusName', 'status');
+setupAdd('addTypeBtn', 'newTypeName', 'type');
+setupAdd('addCategoryBtn', 'newCategoryName', 'category', () => ({
+    type_id: document.getElementById('newCategoryType').value
+}));
+setupAdd('addSubcategoryBtn', 'newSubcategoryName', 'subcategory', () => ({
+    category_id: document.getElementById('newSubcategoryCategory').value
+}));
+
+document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const li = this.closest('li');
+        const id = li.dataset.id;
+        const nameEl = li.querySelector('.item-name');
+        const currentName = nameEl.childNodes[0].textContent.trim();
+        const newName = prompt('Новое название:', currentName);
+
+        if (!newName || newName === currentName) return;
+
+        const listId = li.closest('ul').id;
+        let modelName = '';
+        let extra = {};
+
+        if (listId === 'statusList')
+            modelName = 'status';
+        else if (listId === 'typeList')
+            modelName = 'type';
+        else if (listId === 'categoryList') {
+            modelName = 'category';
+            const typeId = prompt('ID типа (оставьте пустым, если не меняете):', li.dataset.type || '');
+            if (typeId) extra.type_id = parseInt(typeId);
+        }
+        else if (listId === 'subcategoryList') {
+            modelName = 'subcategory';
+            const catId = prompt('ID категории (оставьте пустым, если не меняете):', li.dataset.category || '');
+            if (catId) extra.category_id = parseInt(catId);
+        }
+        fetch(`/directories/edit/${modelName}/${id}/`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+            body: JSON.stringify({ name: newName, ...extra })
+        })
+        .then(r => r.json()).then(resp => {
+            if (resp.error) return alert(resp.error);
+            location.reload();
+        });
+    });
+});
+document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+
+        if (!confirm('Удалить?')) return;
+
+        const li = this.closest('li');
+        const id = li.dataset.id;
+        const listId = li.closest('ul').id;
+        let modelName = '';
+
+        if (listId === 'statusList')
+            modelName = 'status';
+        else if (listId === 'typeList')
+            modelName = 'type';
+        else if (listId === 'categoryList')
+            modelName = 'category';
+        else if (listId === 'subcategoryList')
+            modelName = 'subcategory';
+
+        fetch(`/directories/delete/${modelName}/${id}/`, {
+            method: 'POST',
+            headers: {'X-CSRFToken': csrf},
+        })
+        .then(r => r.json()).then(resp => {
+            if (resp.error) return alert(resp.error);
+            li.remove();
+        });
+    });
+});
+</script>
+{% endblock %}
